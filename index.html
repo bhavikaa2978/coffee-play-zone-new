@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Play Zone | mCaffeine</title>
+
+<style>
+:root{
+  --brown:#4b2e23;
+  --dark:#2c1b14;
+  --cream:#fff8ed;
+  --gold:#c89448;
+  --pink:#f7e3d8;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--cream);
+  color:var(--dark);
+}
+header{
+  background:var(--dark);
+  color:white;
+  text-align:center;
+  padding:35px 15px;
+}
+header h1{font-size:34px;margin:5px}
+header p{color:#f3d9b6}
+.tag{
+  display:inline-block;
+  background:var(--gold);
+  color:white;
+  padding:7px 15px;
+  border-radius:20px;
+  font-size:12px;
+}
+.container{max-width:1050px;margin:auto;padding:20px}
+.stats{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin:20px 0;
+}
+.stat{
+  background:white;
+  border-radius:14px;
+  padding:14px 25px;
+  box-shadow:0 3px 12px #00000010;
+  text-align:center;
+}
+.stat strong{display:block;font-size:23px;color:var(--brown)}
+.games{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
+  margin:25px 0;
+}
+.game-card{
+  background:white;
+  border-radius:18px;
+  padding:22px;
+  text-align:center;
+  box-shadow:0 4px 15px #0000000d;
+  border:1px solid #f0e3d5;
+}
+.game-card .icon{font-size:38px}
+.game-card h3{color:var(--brown)}
+button{
+  background:var(--brown);
+  color:white;
+  border:0;
+  padding:12px 20px;
+  border-radius:25px;
+  cursor:pointer;
+  font-size:14px;
+  margin:5px;
+}
+button:hover{background:var(--gold)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.panel{
+  display:none;
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  margin:25px 0;
+  box-shadow:0 4px 20px #00000010;
+  text-align:center;
+}
+.panel h2{color:var(--brown)}
+.option{
+  display:block;
+  width:100%;
+  max-width:500px;
+  margin:10px auto;
+  background:#f6e9dd;
+  color:var(--dark);
+  border:2px solid transparent;
+}
+.option:hover{border-color:var(--gold);background:#f1dfca}
+.option.selected{border-color:var(--brown)}
+.result{
+  background:#fff4df;
+  border-radius:14px;
+  padding:18px;
+  margin:15px auto;
+  max-width:550px;
+}
+.progress{
+  height:9px;
+  background:#eee;
+  border-radius:10px;
+  max-width:500px;
+  margin:15px auto;
+  overflow:hidden;
+}
+.progress div{
+  height:100%;
+  width:0;
+  background:var(--gold);
+}
+.wheel-wrap{
+  width:290px;
+  height:290px;
+  margin:25px auto;
+  position:relative;
+}
+#wheel{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  border:7px solid var(--brown);
+  transition:transform 4s cubic-bezier(.12,.75,.15,1);
+}
+.pointer{
+  position:absolute;
+  top:-10px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:2;
+  font-size:35px;
+  color:var(--brown);
+}
+.wheel-center{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:65px;
+  height:65px;
+  border-radius:50%;
+  background:white;
+  border:5px solid var(--brown);
+  display:grid;
+  place-items:center;
+  font-size:25px;
+}
+.badges{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+}
+.badge{
+  background:#f7e5c8;
+  padding:10px 15px;
+  border-radius:20px;
+  font-size:13px;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  background:var(--dark);
+  color:#f5dfc4;
+  margin-top:40px;
+}
+.small{font-size:13px;color:#777}
+input{
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  width:90%;
+  max-width:350px;
+  margin:10px;
+}
+@media(max-width:500px){
+  header h1{font-size:27px}
+  .wheel-wrap{width:260px;height:260px}
+  .container{padding:13px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <span class="tag">PLAY • EXPLORE • WIN</span>
+  <h1>☕ Coffee Play Zone</h1>
+  <p>Your little coffee-inspired world of fun!</p>
+  <p class="small" style="color:#f3d9b6">
+    Play games, collect points and unlock virtual badges.
+  </p>
+</header>
+
+<div class="container">
+
+<div class="stats">
+  <div class="stat">⭐ Total Points<strong id="points">0</strong></div>
+  <div class="stat">🏆 Badges<strong id="badgeCount">0</strong></div>
+  <div class="stat">🎮 Games Played<strong id="played">0</strong></div>
+</div>
+
+<h2 style="text-align:center;color:#4b2e23">Choose Your Game</h2>
+
+<div class="games">
+
+<div class="game-card">
+  <div class="icon">🎡</div>
+  <h3>Spin & Win</h3>
+  <p>Spin the wheel and discover your surprise reward!</p>
+  <button onclick="openGame('spin')">Play Now</button>
+</div>
+
+<div class="game-card">
+  <div class="icon">☕</div>
+  <h3>Coffee Care Quiz</h3>
+  <p>Test your knowledge about coffee and skincare.</p>
+  <button onclick="startQuiz()">Play Now</button>
+</div>
+
+<div class="game-card">
+  <div class="icon">✨</div>
+  <h3>Skincare Match</h3>
+  <p>Find a skincare routine that matches your preferences.</p>
+  <button onclick="startMatch()">Play Now</button>
+</div>
+
+<div class="game-card">
+  <div class="icon">🔍</div>
+  <h3>Spot the Myth</h3>
+  <p>Can you identify skincare facts from myths?</p>
+  <button onclick="startMyth()">Play Now</button>
+</div>
+
+<div class="game-card">
+  <div class="icon">🧩</div>
+  <h3>Guess the Product</h3>
+  <p>Read the clues and guess the coffee-inspired product.</p>
+  <button onclick="startGuess()">Play Now</button>
+</div>
+
+</div>
+
+<div class="panel" id="spin">
+  <h2>🎡 Spin & Win</h2>
+  <p>Give the wheel a spin to unlock a virtual reward!</p>
+
+  <div class="wheel-wrap">
+    <div class="pointer">▼</div>
+    <canvas id="wheel" width="500" height="500"></canvas>
+    <div class="wheel-center">☕</div>
+  </div>
+
+  <button id="spinBtn" onclick="spinWheel()">SPIN NOW</button>
+  <div class="result" id="spinResult">Your reward will appear here!</div>
+  <button onclick="closeGames()">Back to Games</button>
+</div>
+
+<div class="panel" id="quiz">
+  <h2>☕ Coffee Care Quiz</h2>
+  <div class="progress"><div id="quizProgress"></div></div>
+  <p id="quizNumber"></p>
+  <h3 id="quizQuestion"></h3>
+  <div id="quizOptions"></div>
+  <div id="quizFeedback"></div>
+  <button id="quizNext" onclick="nextQuiz()" style="display:none">Next Question →</button>
+  <button onclick="closeGames()">Exit Game</button>
+</div>
+
+<div class="panel" id="match">
+  <h2>✨ Find Your Skincare Match</h2>
+  <p id="matchQuestion"></p>
+  <div id="matchOptions"></div>
+  <button id="matchNext" onclick="nextMatch()" style="display:none">Continue →</button>
+  <div id="matchResult"></div>
+  <button onclick="closeGames()">Back to Games</button>
+</div>
+
+<div class="panel" id="myth">
+  <h2>🔍 Spot the Skincare Myth</h2>
+  <p id="mythNumber"></p>
+  <h3 id="mythQuestion"></h3>
+  <button onclick="answerMyth(true)">TRUE</button>
+  <button onclick="answerMyth(false)">FALSE</button>
+  <div id="mythFeedback"></div>
+  <button id="mythNext" onclick="nextMyth()" style="display:none">Next →</button>
+  <button onclick="closeGames()">Exit Game</button>
+</div>
+
+<div class="panel" id="guess">
+  <h2>🧩 Guess the Coffee Product</h2>
+  <p id="guessNumber"></p>
+  <div class="result">
+    <h3 id="guessClue"></h3>
+  </div>
+  <div id="guessOptions"></div>
+  <div id="guessFeedback"></div>
+  <button id="guessNext" onclick="nextGuess()" style="display:none">Next Clue →</button>
+  <button onclick="closeGames()">Exit Game</button>
+</div>
+
+<h2 style="text-align:center;color:#4b2e23">🏆 Your Achievements</h2>
+<div class="badges" id="badges">
+  <span class="badge">Play a game to unlock badges!</span>
+</div>
+
+</div>
+
+<footer>
+  <h3>☕ Coffee Play Zone</h3>
+  <p>A little fun makes every day better!</p>
+  <p class="small" style="color:#e8d5c2">
+    A fun educational gaming experience. Rewards are virtual only.
+  </p>
+</footer>
+
+<script>
+/* ---------- PLAYER DATA ---------- */
+
+let data = JSON.parse(localStorage.getItem("coffeeData")) || {
+  points:0,
+  played:0,
+  badges:[]
+};
+
+function saveData(){
+  localStorage.setItem("coffeeData",JSON.stringify(data));
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById("points").textContent=data.points;
+  document.getElementById("badgeCount").textContent=data.badges.length;
+  document.getElementById("played").textContent=data.played;
+
+  let box=document.getElementById("badges");
+  box.innerHTML="";
+
+  if(data.badges.length===0){
+    box.innerHTML='<span class="badge">Play a game to unlock badges!</span>';
+  }else{
+    data.badges.forEach(b=>{
+      let span=document.createElement("span");
+      span.className="badge";
+      span.textContent=b;
+      box.appendChild(span);
+    });
+  }
+}
+
+function award(points,badge){
+  data.points+=points;
+  data.played++;
+
+  if(badge && !data.badges.includes(badge)){
+    data.badges.push(badge);
+  }
+  saveData();
+}
+
+function openGame(id){
+  closeGames();
+  document.getElementById(id).style.display="block";
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+function closeGames(){
+  document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+updateStats();
+
+/* ---------- SPIN & WIN ---------- */
+
+const prizes=[
+  {name:"Coffee Lover Badge 🏅",points:20},
+  {name:"10 Bonus Points ⭐",points:10},
+  {name:"Skincare Star Badge ✨",points:25},
+  {name:"Coffee Champion ☕",points:30},
+  {name:"5 Bonus Points 🌟",points:5},
+  {name:"Beauty Explorer 💗",points:15}
+];
+
+let wheelRotation=0;
+let spinning=false;
+let spinCount=0;
+
+function drawWheel(){
+  const canvas=document.getElementById("wheel");
+  const ctx=canvas.getContext("2d");
+  const center=250;
+  const radius=235;
+  const colors=["#c89448","#f5dfc4","#9c6240","#e9c99c","#6b4432","#f7e9d6"];
+
+  ctx.clearRect(0,0,500,500);
+
+  prizes.forEach((p,i)=>{
+    const start=(i*2*Math.PI/6)-Math.PI/2;
+    const end=((i+1)*2*Math.PI/6)-Math.PI/2;
+
+    ctx.beginPath();
+    ctx.moveTo(center,center);
+    ctx.arc(center,center,radius,start,end);
+    ctx.closePath();
+    ctx.fillStyle=colors[i];
+    ctx.fill();
+    ctx.strokeStyle="#fff";
+    ctx.lineWidth=3;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(center,center);
+    ctx.rotate(start+Math.PI/6);
+    ctx.textAlign="right";
+    ctx.fillStyle=i===1||i===3||i===5?"#392319":"#fff";
+    ctx.font="bold 19px Arial";
+    ctx.fillText(p.name.split(" ")[0],radius-15,7);
+    ctx.restore();
+  });
+}
+
+drawWheel();
+
+function spinWheel(){
+  if(spinning)return;
+
+  spinning=true;
+  document.getElementById("spinBtn").disabled=true;
+  document.getElementById("spinResult").textContent="Spinning... Good luck!";
+
+  const index=Math.floor(Math.random()*prizes.length);
+  const segment=360/prizes.length;
+
+  // Pointer is at the top of the wheel.
+  const target=(360-(index*segment+segment/2))%360;
+  const current=wheelRotation%360;
+  const extra=(target-current+360)%360;
+
+  wheelRotation+=360*5+extra;
+
+  document.getElementById("wheel").style.transform=
+    "rotate("+wheelRotation+"deg)";
+
+  setTimeout(()=>{
+    const prize=prizes[index];
+
+    document.getElementById("spinResult").innerHTML=
+      "<h3>🎉 Congratulations!</h3>"+
+      "<p>You won: <strong>"+prize.name+"</strong></p>"+
+      "<p>⭐ +"+prize.points+" points added!</p>";
+
+    let badge=index===0?"🏅 Coffee Lover":
+      index===2?"✨ Skincare Star":
+      index===3?"☕ Coffee Champion":
+      index===5?"💗 Beauty Explorer":null;
+
+    award(prize.points,badge);
+    spinCount++;
+
+    spinning=false;
+    document.getElementById("spinBtn").disabled=false;
+    document.getElementById("spinBtn").textContent="SPIN AGAIN";
+  },4200);
+}
+
+/* ---------- COFFEE CARE QUIZ ---------- */
+
+const quizData=[
+  {
+    q:"Which ingredient is commonly found in coffee?",
+    a:["Caffeine","Vitamin C","Aloe Vera","Salicylic Acid"],
+    c:0,
+    e:"Coffee naturally contains caffeine."
+  },
+  {
+    q:"What is exfoliation?",
+    a:["Removing dead skin cells","Applying perfume","Washing hair","Applying sunscreen"],
+    c:0,
+    e:"Exfoliation helps remove dead skin cells from the skin's surface."
+  },
+  {
+    q:"Which product helps protect skin from UV rays?",
+    a:["Moisturizer","Sunscreen","Face wash","Lip balm"],
+    c:1,
+    e:"Sunscreen helps protect skin from harmful UV rays."
+  },
+  {
+    q:"What should you do before trying a new skincare product?",
+    a:["Use a lot immediately","Patch test","Mix all products","Skip instructions"],
+    c:1,
+    e:"A patch test can help identify possible irritation."
+  },
+  {
+    q:"Which habit helps maintain healthy skin?",
+    a:["Ignoring sunscreen","Sleeping very little","Following a suitable routine","Over-exfoliating"],
+    c:2,
+    e:"A consistent routine suited to your skin can help maintain skin health."
+  }
+];
+
+let qi=0,quizScore=0,quizAnswered=false;
+
+function startQuiz(){
+  qi=0;
+  quizScore=0;
+  quizAnswered=false;
+  openGame("quiz");
+  showQuiz();
+}
+
+function showQuiz(){
+  let q=quizData[qi];
+  document.getElementById("quizNumber").textContent=
+    "Question "+(qi+1)+" of "+quizData.length;
+  document.getElementById("quizQuestion").textContent=q.q;
+  document.getElementById("quizProgress").style.width=
+    (qi/quizData.length*100)+"%";
+
+  document.getElementById("quizFeedback").innerHTML="";
+  document.getElementById("quizNext").style.display="none";
+  document.getElementById("quizOptions").innerHTML="";
+
+  q.a.forEach((a,i)=>{
+    let b=document.createElement("button");
+    b.className="option";
+    b.textContent=a;
+    b.onclick=()=>answerQuiz(i);
+    document.getElementById("quizOptions").appendChild(b);
+  });
+}
+
+function answerQuiz(i){
+  if(quizAnswered)return;
+  quizAnswered=true;
+
+  const q=quizData[qi];
+  const buttons=document.querySelectorAll("#quizOptions button");
+  buttons.forEach(b=>b.disabled=true);
+
+  if(i===q.c){
+    quizScore++;
+    document.getElementById("quizFeedback").innerHTML=
+      '<div class="result">✅ Correct! '+q.e+'</div>';
+  }else{
+    document.getElementById("quizFeedback").innerHTML=
+      '<div class="result">❌ Not quite! '+q.e+'</div>';
+  }
+
+  document.getElementById("quizNext").style.display="inline-block";
+  document.getElementById("quizNext").textContent=
+    qi===quizData.length-1?"See My Result":"Next Question →";
+}
+
+function nextQuiz(){
+  qi++;
+  quizAnswered=false;
+
+  if(qi<quizData.length){
+    showQuiz();
+  }else{
+    document.getElementById("quizQuestion").textContent="Quiz Completed! 🎉";
+    document.getElementById("quizOptions").innerHTML="";
+    document.getElementById("quizFeedback").innerHTML=
+      '<div class="result"><h3>Your Score: '+quizScore+
+      '/'+quizData.length+'</h3><p>Great job! Keep learning.</p></div>';
+
+    document.getElementById("quizProgress").style.width="100%";
+    document.getElementById("quizNext").style.display="none";
+
+    award(quizScore*10,"☕ Coffee Quiz Explorer");
+  }
+}
+
+/* ---------- SKINCARE MATCH ---------- */
+
+const matchQuestions=[
+  {
+    q:"How would you describe your skin?",
+    a:["Dry","Oily","Combination","Normal"]
+  },
+  {
+    q:"What is your main skincare goal?",
+    a:["Hydration","Oil control","Healthy glow","Simple daily care"]
+  },
+  {
+    q:"Which routine do you prefer?",
+    a:["Simple and quick","A little detailed","Depends on the day"]
+  }
+];
+
+let mi=0,matchAnswers=[];
+
+function startMatch(){
+  mi=0;
+  matchAnswers=[];
+  openGame("match");
+  showMatch();
+}
+
+function showMatch(){
+  document.getElementById("matchQuestion").textContent=
+    "Question "+(mi+1)+": "+matchQuestions[mi].q;
+
+  document.getElementById("matchOptions").innerHTML="";
+  document.getElementById("matchResult").innerHTML="";
+  document.getElementById("matchNext").style.display="none";
+
+  matchQuestions[mi].a.forEach(a=>{
+    let b=document.createElement("button");
+    b.className="option";
+    b.textContent=a;
+    b.onclick=()=>{
+      matchAnswers[mi]=a;
+      document.querySelectorAll("#matchOptions button").forEach(x=>{
+        x.disabled=true;
+        if(x.textContent===a)x.classList.add("selected");
+      });
+      document.getElementById("matchNext").style.display="inline-block";
+      document.getElementById("matchNext").textContent=
+        mi===matchQuestions.length-1?"Find My Match":"Continue →";
+    };
+    document.getElementById("matchOptions").appendChild(b);
+  });
+}
+
+function nextMatch(){
+  mi++;
+
+  if(mi<matchQuestions.length){
+    showMatch();
+  }else{
+    let skin=matchAnswers[0];
+    let goal=matchAnswers[1];
+
+    let title="Your Everyday Care Match ✨";
+    let description="Choose gentle, suitable products and build a consistent routine.";
+
+    if(goal==="Hydration"){
+      title="The Hydration Lover 💧";
+      description="Look for hydrating ingredients such as glycerin and hyaluronic acid.";
+    }else if(goal==="Oil control"){
+      title="The Balance Seeker 🌿";
+      description="Look for lightweight, non-comedogenic products suited to your skin.";
+    }else if(goal==="Healthy glow"){
+      title="The Glow Getter ✨";
+      description="Focus on sunscreen, hydration and a gentle skincare routine.";
+    }
+
+    document.getElementById("matchQuestion").textContent="Your Match Is Ready!";
+    document.getElementById("matchOptions").innerHTML="";
+    document.getElementById("matchNext").style.display="none";
+
+    document.getElementById("matchResult").innerHTML=
+      '<div class="result"><h3>'+title+'</h3>'+
+      '<p>Skin type: <strong>'+skin+'</strong></p>'+
+      '<p>Goal: <strong>'+goal+'</strong></p>'+
+      '<p>'+description+'</p>'+
+      '<p class="small">This is a fun preference-based suggestion, not a medical skin assessment.</p></div>';
+
+    award(20,"✨ Skincare Match Maker");
+  }
+}
+
+/* ---------- SPOT THE MYTH ---------- */
+
+const mythData=[
+  {
+    q:"You should wear sunscreen even on cloudy days.",
+    a:true,
+    e:"Correct! UV rays can reach your skin even when it is cloudy."
+  },
+  {
+    q:"More exfoliation always means healthier skin.",
+    a:false,
+    e:"Over-exfoliation can irritate and damage the skin barrier."
+  },
+  {
+    q:"Everyone has exactly the same skincare needs.",
+    a:false,
+    e:"Skin types and skincare needs can vary from person to person."
+  },
+  {
+    q:"Patch testing can help identify irritation.",
+    a:true,
+    e:"Patch testing is a useful precaution before trying a new product."
+  },
+  {
+    q:"Drinking water alone can replace your entire skincare routine.",
+    a:false,
+    e:"Hydration is important, but it does not replace sun protection and suitable skincare."
+  }
+];
+
+let mythIndex=0,mythScore=0,mythDone=false;
+
+function startMyth(){
+  mythIndex=0;
+  mythScore=0;
+  mythDone=false;
+  openGame("myth");
+  showMyth();
+}
+
+function showMyth(){
+  document.getElementById("mythNumber").textContent=
+    "Statement "+(mythIndex+1)+" of "+mythData.length;
+  document.getElementById("mythQuestion").textContent=mythData[mythIndex].q;
+  document.getElementById("mythFeedback").innerHTML="";
+  document.getElementById("mythNext").style.display="none";
+
+  document.querySelectorAll("#myth button").forEach(b=>{
+    if(b.textContent==="TRUE"||b.textContent==="FALSE")b.disabled=false;
+  });
+}
+
+function answerMyth(value){
+  if(mythDone)return;
+  mythDone=true;
+
+  const item=mythData[mythIndex];
+
+  document.querySelectorAll("#myth button").forEach(b=>{
+    if(b.textContent==="TRUE"||b.textContent==="FALSE")b.disabled=true;
+  });
+
+  if(value===item.a){
+    mythScore++;
+    document.getElementById("mythFeedback").innerHTML=
+      '<div class="result">✅ Correct! '+item.e+'</div>';
+  }else{
+    document.getElementById("mythFeedback").innerHTML=
+      '<div class="result">❌ Incorrect. '+item.e+'</div>';
+  }
+
+  document.getElementById("mythNext").style.display="inline-block";
+  document.getElementById("mythNext").textContent=
+    mythIndex===mythData.length-1?"See My Score":"Next →";
+}
+
+function nextMyth(){
+  mythIndex++;
+  mythDone=false;
+
+  if(mythIndex<mythData.length){
+    showMyth();
+  }else{
+    document.getElementById("mythQuestion").textContent="Game Completed! 🎉";
+    document.getElementById("mythFeedback").innerHTML=
+      '<div class="result"><h3>Your Score: '+mythScore+
+      '/'+mythData.length+'</h3></div>';
+    document.getElementById("mythNumber").textContent="Well played!";
+    document.getElementById("mythNext").style.display="none";
+
+    award(mythScore*10,"🔍 Myth Buster");
+  }
+}
+
+/* ---------- GUESS THE PRODUCT ---------- */
+
+const guessData=[
+  {
+    clue:"I am a popular coffee-based exfoliating product. I help scrub away dead skin cells.",
+    options:["Coffee Body Scrub","Face Wash","Lip Balm","Sunscreen"],
+    answer:0
+  },
+  {
+    clue:"I help cleanse your face and remove dirt and impurities.",
+    options:["Body Lotion","Face Wash","Body Scrub","Perfume"],
+    answer:1
+  },
+  {
+    clue:"I help keep your skin moisturised and soft after a shower.",
+    options:["Face Wash","Sunscreen","Body Lotion","Coffee Beans"],
+    answer:2
+  },
+  {
+    clue:"I help protect your skin from harmful ultraviolet rays.",
+    options:["Face Mask","Sunscreen","Body Scrub","Lipstick"],
+    answer:1
+  },
+  {
+    clue:"I am a small skincare product used to moisturise and protect your lips.",
+    options:["Face Wash","Body Lotion","Lip Balm","Body Scrub"],
+    answer:2
+  }
+];
+
+let gi=0,guessScore=0,guessAnswered=false;
+
+function startGuess(){
+  gi=0;
+  guessScore=0;
+  guessAnswered=false;
+  openGame("guess");
+  showGuess();
+}
+
+function showGuess(){
+  document.getElementById("guessNumber").textContent=
+    "Clue "+(gi+1)+" of "+guessData.length;
+  document.getElementById("guessClue").textContent=guessData[gi].clue;
+  document.getElementById("guessFeedback").innerHTML="";
+  document.getElementById("guessNext").style.display="none";
+  document.getElementById("guessOptions").innerHTML="";
+
+  guessData[gi].options.forEach((a,i)=>{
+    let b=document.createElement("button");
+    b.className="option";
+    b.textContent=a;
+    b.onclick=()=>answerGuess(i);
+    document.getElementById("guessOptions").appendChild(b);
+  });
+}
+
+function answerGuess(i){
+  if(guessAnswered)return;
+  guessAnswered=true;
+
+  let item=guessData[gi];
+  document.querySelectorAll("#guessOptions button").forEach(b=>b.disabled=true);
+
+  if(i===item.answer){
+    guessScore++;
+    document.getElementById("guessFeedback").innerHTML=
+      '<div class="result">🎉 Correct! You guessed it!</div>';
+  }else{
+    document.getElementById("guessFeedback").innerHTML=
+      '<div class="result">Not quite! The answer is <strong>'+
+      item.options[item.answer]+'</strong>.</div>';
+  }
+
+  document.getElementById("guessNext").style.display="inline-block";
+  document.getElementById("guessNext").textContent=
+    gi===guessData.length-1?"See My Score":"Next Clue →";
+}
+
+function nextGuess(){
+  gi++;
+  guessAnswered=false;
+
+  if(gi<guessData.length){
+    showGuess();
+  }else{
+    document.getElementById("guessClue").textContent="Game Completed! 🏆";
+    document.getElementById("guessOptions").innerHTML="";
+    document.getElementById("guessFeedback").innerHTML=
+      '<div class="result"><h3>Your Score: '+guessScore+
+      '/'+guessData.length+'</h3><p>Awesome guessing!</p></div>';
+    document.getElementById("guessNumber").textContent="You did it!";
+    document.getElementById("guessNext").style.display="none";
+
+    award(guessScore*10,"🧩 Product Detective");
+  }
+}
+</script>
+
+</body>
+</html>
